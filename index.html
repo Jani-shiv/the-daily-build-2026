@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THE DAILY BUILD — Shiv Jani's 2026 Archive</title>
+<meta name="description" content="A newspaper-style archive of Shiv Jani's 2026: two open-source tools shipped, three contributors in three days, nine upstream pull requests, and the lessons that came with them.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500;1,700&family=Libre+Franklin:wght@400;600;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f7f2e7; --paper-2:#efe7d6; --ink:#1b1712; --ink-soft:#4a4238;
+  --rule:#1b1712; --rule-soft:#c9bda3; --accent:#a93226; --accent-soft:#f3e2d8;
+  --card:#fbf7ee; --shadow:rgba(27,23,18,.14);
+}
+html[data-theme="dark"]{
+  --paper:#161310; --paper-2:#1e1a16; --ink:#ece3d1; --ink-soft:#b8ab94;
+  --rule:#ece3d1; --rule-soft:#4a4034; --accent:#e07856; --accent-soft:#2c211b;
+  --card:#1c1814; --shadow:rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:"Source Serif 4",Georgia,"Times New Roman",serif;
+  font-size:18px; line-height:1.6;
+  transition:background .3s ease,color .3s ease;
+}
+#progress{position:fixed;inset:0 auto auto 0;height:4px;width:0;background:var(--accent);z-index:50}
+.skip{position:absolute;left:-9999px;top:0;background:var(--ink);color:var(--paper);padding:.5rem 1rem;z-index:60}
+.skip:focus{left:0}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 1.25rem 3rem}
+
+/* ---------- Masthead ---------- */
+.masthead{text-align:center;padding:1.4rem 0 0}
+.edition-line{
+  display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+  font-family:"Libre Franklin",Helvetica,Arial,sans-serif;
+  font-size:.72rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  border-top:3px double var(--rule);border-bottom:1px solid var(--rule);
+  padding:.45rem 0;color:var(--ink-soft);
+}
+.masthead h1{
+  font-family:"Playfair Display",Georgia,serif;font-weight:900;
+  font-size:clamp(2.6rem,8.5vw,5.6rem);line-height:1.02;letter-spacing:.01em;
+  margin:.55rem 0 .2rem;text-transform:uppercase;
+}
+.tagline{font-style:italic;color:var(--ink-soft);margin:0 0 .8rem;font-size:1.05rem}
+.masthead-rule{border-top:4px solid var(--rule);border-bottom:1px solid var(--rule);height:5px;margin-bottom:0}
+.byline-bar{
+  display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;
+  font-family:"Libre Franklin",Helvetica,Arial,sans-serif;font-size:.78rem;
+  letter-spacing:.1em;text-transform:uppercase;padding:.55rem 0;
+  border-bottom:1px solid var(--rule-soft);color:var(--ink-soft);
+}
+#themeToggle{
+  font:inherit;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  background:none;color:var(--ink);border:1px solid var(--rule);
+  padding:.35rem .8rem;cursor:pointer;border-radius:2px;
+}
+#themeToggle:hover{background:var(--ink);color:var(--paper)}
+
+/* ---------- Front page ---------- */
+.kicker{
+  font-family:"Libre Franklin",Helvetica,Arial,sans-serif;font-weight:800;
+  font-size:.75rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);
+  text-align:center;margin:2rem 0 .6rem;
+}
+.headline{
+  font-family:"Playfair Display",Georgia,serif;font-weight:900;text-align:center;
+  font-size:clamp(2rem,5.6vw,3.6rem);line-height:1.12;margin:0 auto .8rem;max-width:22ch;
+}
+.dek{text-align:center;font-size:1.18rem;color:var(--ink-soft);max-width:62ch;margin:0 auto 1.4rem}
+.lede{max-width:68ch;margin:0 auto;font-size:1.06rem}
+.lede p{margin:0 0 1rem}
+.lede p:first-of-type::first-letter{
+  font-family:"Playfair Display",Georgia,serif;font-weight:900;float:left;
+  font-size:3.6rem;line-height:.85;padding:.35rem .6rem 0 0;color:var(--accent);
+}
+.pullquote{
+  font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:700;
+  font-size:clamp(1.4rem,3.4vw,2rem);text-align:center;line-height:1.3;
+  max-width:30ch;margin:2.2rem auto;padding:1.2rem 1rem;
+  border-top:3px double var(--rule);border-bottom:3px double var(--rule);
+}
+.pullquote small{display:block;font-family:"Libre Franklin",Helvetica,Arial,sans-serif;
+  font-style:normal;font-weight:600;font-size:.7rem;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--ink-soft);margin-top:.7rem}
+
+/* ---------- Stats ---------- */
+.stats{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:2.4rem 0;
+  border-top:4px solid var(--rule);border-bottom:1px solid var(--rule);
+}
+.stat{text-align:center;padding:1.1rem .5rem;border-left:1px solid var(--rule-soft)}
+.stat:first-child{border-left:none}
+.stat .num{font-family:"Playfair Display",Georgia,serif;font-weight:900;font-size:2.6rem;line-height:1}
+.stat .lbl{font-family:"Libre Franklin",Helvetica,Arial,sans-serif;font-size:.68rem;font-weight:800;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin-top:.4rem}
+
+/* ---------- Sections ---------- */
+section{margin-top:3rem}
+.section-head{display:flex;align-items:baseline;gap:1rem;margin-bottom:1.2rem}
+.section-head h2{
+  font-family:"Playfair Display",Georgia,serif;font-weight:900;text-transform:uppercase;
+  font-size:clamp(1.5rem,3.6vw,2.1rem);margin:0;white-space:nowrap;
+}
+.section-head::after{content:"";flex:1;border-top:3px double var(--rule);transform:translateY(-4px)}
+.section-note{color:var(--ink-soft);font-style:italic;margin:-.6rem 0 1.2rem}
+
+/* ---------- Timeline ---------- */
+.filters{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.4rem}
+.filters button{
+  font-family:"Libre Franklin",Helvetica,Arial,sans-serif;font-size:.75rem;font-weight:800;
+  letter-spacing:.12em;text-transform:uppercase;cursor:pointer;
+  background:none;color:var(--ink);border:1px solid var(--rule);
+  padding:.45rem .95rem;border-radius:999px;
+}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.filters button:hover{border-color:var(--accent);color:var(--accent)}
+.filters button[aria-pressed="true"]:hover{color:var(--paper)}
+.timeline{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.timeline li{
+  display:grid;grid-template-columns:150px 1fr;gap:1.2rem;
+  padding:1.05rem 0;border-bottom:1px solid var(--rule-soft);
+}
+.timeline li[hidden]{display:none}
+.t-date{font-family:"Libre Franklin",Helvetica,Arial,sans-serif;font-size:.78rem;font-weight:800;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--accent);padding-top:.25rem}
+.t-body h3{font-family:"Playfair Display",Georgia,serif;font-size:1.25rem;margin:0 0 .25rem;line-height:1.3}
+.t-body p{margin:0;color:var(--ink-soft)}
+.t-tag{font-family:"Libre Franklin",Helvetica,Arial,sans-serif;font-size:.65rem;font-weight:800;
+  letter-spacing:.16em;text-transform:uppercase;border:1px solid var(--rule-soft);
+  border-radius:2px;padding:.12rem .45rem;margin-left:.5rem;vertical-align:middle;color:var(--ink-soft)}
+
+/* ---------- Cards ---------- */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:1.2rem}
+.card{
+  background:var(--card);border:1px solid var(--rule);padding:1.3rem 1.4rem;
+  box-shadow:4px 4px 0 var(--shadow);
+}
+.card .card-kicker{font-family:"Libre Franklin",Helvetica,Arial,sans-serif;font-size:.68rem;
+  font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+.card h3{font-family:"Playfair Display",Georgia,serif;font-size:1.55rem;margin:.35rem 0 .5rem;line-height:1.2}
+.card p{margin:0 0 .8rem;color:var(--ink-soft)}
+.card code{background:var(--paper-2);padding:.1rem .4rem;border-radius:3px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.85em}
+.card .links{font-family:"Libre Franklin",Helvetica,Arial,sans-serif;font-size:.8rem;font-weight:600}
+.card .links a{margin-right:1rem}
+
+/* ---------- Wire / lists ---------- */
+.wire{list-style:none;margin:0;padding:0;columns:2;column-gap:2.5rem}
+.wire li{break-inside:avoid;padding:.55rem 0;border-bottom:1px dotted var(--rule-soft)}
+.wire .repo{font-weight:600}
+.people{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.2rem}
+.person{border-top:3px solid var(--rule);padding-top:.9rem}
+.person h3{font-family:"Playfair Display",Georgia,serif;margin:0 0 .3rem;font-size:1.2rem}
+.person p{margin:0;color:var(--ink-soft)}
+.outlook{columns:2;column-gap:2.5rem}
+.outlook p{margin:0 0 1rem;break-inside:avoid}
+.outlook strong{font-family:"Libre Franklin",Helvetica,Arial,sans-serif;font-size:.85rem;
+  letter-spacing:.06em;text-transform:uppercase}
+
+footer{
+  margin-top:3.5rem;border-top:4px solid var(--rule);padding-top:1.1rem;
+  display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+  font-family:"Libre Franklin",Helvetica,Arial,sans-serif;font-size:.78rem;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);
+}
+footer a{margin-right:1rem}
+
+@media (max-width:680px){
+  body{font-size:17px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stat:nth-child(3){border-left:none}
+  .stat{border-top:1px solid var(--rule-soft)}
+  .stat:nth-child(-n+2){border-top:none}
+  .timeline li{grid-template-columns:1fr;gap:.3rem}
+  .wire,.outlook{columns:1}
+  .edition-line{justify-content:center;text-align:center}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto} body{transition:none}
+}
+@media print{
+  #progress,#themeToggle,.filters{display:none}
+  body{background:#fff;color:#000;font-size:12pt}
+  .card{box-shadow:none}
+  a{color:#000;text-decoration:none}
+  section{margin-top:1.6rem}
+}
+</style>
+</head>
+<body>
+<div id="progress" aria-hidden="true"></div>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="edition-line">
+      <span>Ahmedabad, Gujarat</span>
+      <span>Year-End Edition · 2026</span>
+      <span>Vol. I — No. 1</span>
+    </div>
+    <h1>The Daily Build</h1>
+    <p class="tagline">Shiv Jani's 2026, archived — what shipped, who showed up, and what it taught him.</p>
+    <div class="masthead-rule" aria-hidden="true"></div>
+    <div class="byline-bar">
+      <span>By Shiv Jani · DevOps Engineer · RHCSA</span>
+      <span>Elastic User Group Gujarat — Chapter Leader</span>
+      <button id="themeToggle" type="button" aria-pressed="false">Dark ink edition</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <p class="kicker">Front Page</p>
+    <h2 class="headline">Two Tools Shipped in the Last Week of the Year</h2>
+    <p class="dek">A Master's in DevOps student from Ahmedabad closed out 2026 by shipping
+      Localhost Atlas and DockWall, welcoming three external contributors in three days,
+      and opening nine pull requests across the open-source projects he uses every day.</p>
+
+    <div class="lede">
+      <p>Most year-in-review posts are written in January, from memory. This one is an archive:
+        the projects, the people, and the pull requests, set in type while the ink is still wet.
+        2026 was the year Shiv Jani — DevOps engineer, RHCSA, Elastic User Group Gujarat chapter
+        leader, and Master's in DevOps student — stopped only <em>using</em> open-source tools
+        and started shipping his own.</p>
+      <p>It came together fast. In the final days of December, <strong>Localhost Atlas</strong>
+        mapped everything running on a laptop in one command, and <strong>DockWall</strong> showed
+        where Docker-published ports quietly bypass the UFW firewall. Then the part no roadmap
+        can schedule happened: strangers showed up, opened pull requests, and made both tools better.</p>
+    </div>
+
+    <blockquote class="pullquote">
+      “Small, clear issues bring contributors.”
+      <small>The lesson of the year</small>
+    </blockquote>
+
+    <div class="stats" role="list" aria-label="2026 in numbers">
+      <div class="stat" role="listitem"><div class="num" data-count="2">2</div><div class="lbl">Tools shipped</div></div>
+      <div class="stat" role="listitem"><div class="num" data-count="3">3</div><div class="lbl">Contributors in 3 days</div></div>
+      <div class="stat" role="listitem"><div class="num" data-count="9">9</div><div class="lbl">Upstream PRs open</div></div>
+      <div class="stat" role="listitem"><div class="num" data-count="5">5</div><div class="lbl">DEV posts published</div></div>
+    </div>
+
+    <section aria-labelledby="timeline-h">
+      <div class="section-head"><h2 id="timeline-h">The Year in Print</h2></div>
+      <p class="section-note">Filter the archive by desk — shipped work, community, contributions, and writing.</p>
+      <div class="filters" role="group" aria-label="Filter timeline">
+        <button type="button" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" data-filter="shipped" aria-pressed="false">Shipped</button>
+        <button type="button" data-filter="community" aria-pressed="false">Community</button>
+        <button type="button" data-filter="contributions" aria-pressed="false">Contributions</button>
+        <button type="button" data-filter="writing" aria-pressed="false">Writing</button>
+      </div>
+      <ol class="timeline" id="timeline">
+        <li data-cat="community">
+          <div class="t-date">2026</div>
+          <div class="t-body"><h3>Leading the Elastic User Group Gujarat chapter<span class="t-tag">Community</span></h3>
+          <p>Chapter leadership, an RHCSA on the wall, and a Master's in DevOps in progress — the foundation everything else this year was built on.</p></div>
+        </li>
+        <li data-cat="shipped">
+          <div class="t-date">2026</div>
+          <div class="t-body"><h3>The toolbox grows<span class="t-tag">Shipped</span></h3>
+          <p>TokenSentry, cmdguard (with Hindi and Gujarati safety rules), kube-triage, pipeline-doctor, and an RHCSA study guide joined the shelf alongside the year's two headline tools.</p></div>
+        </li>
+        <li data-cat="writing">
+          <div class="t-date">2026</div>
+          <div class="t-body"><h3>Writing in public<span class="t-tag">Writing</span></h3>
+          <p>Articles across <a href="https://medium.com/@shiv-jani">Medium</a>, <a href="https://dev.to/jani_712">DEV</a> (5 posts), and <a href="https://shivjanitech.hashnode.dev">Hashnode</a> — DevOps notes written the way he wished he'd found them.</p></div>
+        </li>
+        <li data-cat="shipped">
+          <div class="t-date">27 Dec 2026</div>
+          <div class="t-body"><h3>Localhost Atlas ships<span class="t-tag">Shipped</span></h3>
+          <p>One command maps everything running on your laptop. Live on GitHub, PyPI, a Homebrew tap, and as a VS Code extension — v0.4.0 by year's end.</p></div>
+        </li>
+        <li data-cat="shipped">
+          <div class="t-date">28 Dec 2026</div>
+          <div class="t-body"><h3>DockWall ships<span class="t-tag">Shipped</span></h3>
+          <p>“UFW said DENY. Postgres was open to the internet.” DockWall compares firewall intent vs reality for Docker-published ports and grades the result A–F.</p></div>
+        </li>
+        <li data-cat="community">
+          <div class="t-date">28 Dec 2026</div>
+          <div class="t-body"><h3>First external contributor merges<span class="t-tag">Community</span></h3>
+          <p>Cr-coder0527's <code>--sort</code> pull request landed in Localhost Atlas — the first of three contributors in three days.</p></div>
+        </li>
+        <li data-cat="community">
+          <div class="t-date">29 Dec 2026</div>
+          <div class="t-body"><h3>Product Hunt launch day<span class="t-tag">Community</span></h3>
+          <p>Localhost Atlas launched on Product Hunt and Peerlist Launchpad (Week 1, 2027). The numbers were small; the feedback was not.</p></div>
+        </li>
+        <li data-cat="community">
+          <div class="t-date">29 Dec 2026</div>
+          <div class="t-body"><h3>Second contributor: shell completions<span class="t-tag">Community</span></h3>
+          <p>sarthakshetty94 added shell completions to Atlas, then came back with a docs example — proof that a good first issue earns a second visit.</p></div>
+        </li>
+        <li data-cat="community">
+          <div class="t-date">30 Dec 2026</div>
+          <div class="t-body"><h3>A comment becomes a feature, same day<span class="t-tag">Community</span></h3>
+          <p>Yash Parmar suggested a per-port “keep” flag on LinkedIn. It became a GitHub issue in the morning — and namanraii's merged pull request by the end of the day. Third contributor, third day.</p></div>
+        </li>
+        <li data-cat="contributions">
+          <div class="t-date">Dec 2026</div>
+          <div class="t-body"><h3>Nine upstream pull requests open<span class="t-tag">Contributions</span></h3>
+          <p>Grafana Alloy, Kubernetes docs (English and Hindi), Elastic docs, devops-exercises, Winget, and two awesome-lists — giving back to the projects on his own machine. Full wire below.</p></div>
+        </li>
+        <li data-cat="shipped">
+          <div class="t-date">31 Dec 2026</div>
+          <div class="t-body"><h3>DockWall v0.3.0 closes the year<span class="t-tag">Shipped</span></h3>
+          <p>The <code>guard</code> DOCKER-USER allowlist generator, HTML reports, Homebrew formula, and shell completions — 119 of 119 tests green on the last day of 2026. Peerlist Launchpad Week 2, 2027 is scheduled.</p></div>
+        </li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="projects-h">
+      <div class="section-head"><h2 id="projects-h">Featured Stories</h2></div>
+      <div class="cards">
+        <article class="card">
+          <div class="card-kicker">Shipped · v0.4.0</div>
+          <h3>Localhost Atlas</h3>
+          <p>Maps everything running on your laptop in one command — every port, process, and
+            project, on one page. Live on GitHub, PyPI, Homebrew, and as a VS Code extension.
+            Launched on Product Hunt on 29 December; Peerlist Launchpad Week 1, 2027.</p>
+          <p><code>pip install localhost-atlas</code></p>
+          <p class="links"><a href="https://github.com/Jani-shiv/localhost-atlas">GitHub</a><a href="https://pypi.org/project/localhost-atlas/">PyPI</a></p>
+        </article>
+        <article class="card">
+          <div class="card-kicker">Shipped · v0.3.0</div>
+          <h3>DockWall</h3>
+          <p>Shows where Docker-published ports bypass your UFW firewall — intent vs reality,
+            graded A–F. v0.3.0 added the <code>guard</code> allowlist generator, HTML reports,
+            Homebrew, and shell completions, with 119/119 tests passing.</p>
+          <p><code>pip install dockwall</code></p>
+          <p class="links"><a href="https://github.com/Jani-shiv/dockwall">GitHub</a><a href="https://pypi.org/project/dockwall/">PyPI</a></p>
+        </article>
+        <article class="card">
+          <div class="card-kicker">Also on the shelf</div>
+          <h3>The Rest of the Toolbox</h3>
+          <p>TokenSentry, cmdguard with Hindi and Gujarati safety rules, kube-triage,
+            pipeline-doctor, and the rhcsa-study-guide — small tools for the everyday
+            edges of DevOps work.</p>
+          <p class="links"><a href="https://github.com/Jani-shiv">All projects on GitHub</a></p>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="people-h">
+      <div class="section-head"><h2 id="people-h">The Contributors' Column</h2></div>
+      <p class="section-note">Three external contributors merged pull requests into Localhost Atlas in three days. This column is theirs.</p>
+      <div class="people">
+        <article class="person">
+          <h3>Cr-coder0527</h3>
+          <p>First through the door — added the <code>--sort</code> flag to Localhost Atlas.</p>
+        </article>
+        <article class="person">
+          <h3>sarthakshetty94</h3>
+          <p>Shell completions first, then a docs example. The second pull request is the real compliment.</p>
+        </article>
+        <article class="person">
+          <h3>namanraii</h3>
+          <p>Built the per-port keep flag from Yash Parmar's LinkedIn suggestion — issue to merged feature in a single day.</p>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="wire-h">
+      <div class="section-head"><h2 id="wire-h">The Upstream Wire</h2></div>
+      <p class="section-note">Nine pull requests open across the projects Shiv uses — awaiting review, and teaching him how big projects read code.</p>
+      <ul class="wire">
+        <li><span class="repo">grafana/alloy</span> — #8081</li>
+        <li><span class="repo">kubernetes/website</span> — #62915</li>
+        <li><span class="repo">elastic/docs-builder</span> — #5478</li>
+        <li><span class="repo">k8s-website-hi</span> — #19</li>
+        <li><span class="repo">devops-exercises</span> — #3403</li>
+        <li><span class="repo">devops-exercises</span> — #3404</li>
+        <li><span class="repo">microsoft/winget-pkgs</span> — #519575</li>
+        <li><span class="repo">awesome-cli-apps</span> — #1022</li>
+        <li><span class="repo">awesome-monitoring</span> — #230</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="outlook-h">
+      <div class="section-head"><h2 id="outlook-h">2027 Outlook</h2></div>
+      <div class="outlook">
+        <p><strong>Turn users into contributors.</strong> Every release of Atlas and DockWall ships
+          with good-first issues a newcomer can actually finish — small, well-scoped, with clear
+          acceptance criteria.</p>
+        <p><strong>Get upstream work merged.</strong> Opening nine pull requests was the easy part.
+          2027 is for careful review responses and verifying every claim before posting it.</p>
+        <p><strong>Go deeper on DevOps security.</strong> DockWall began with one uncomfortable
+          question about a firewall that said DENY. The thread — Docker networking, firewall
+          chains, intent vs reality — is worth pulling all year.</p>
+        <p><strong>Give back locally.</strong> Elastic User Group Gujarat sessions that help
+          developers in Ahmedabad ship and share their own work.</p>
+      </div>
+      <blockquote class="pullquote">
+        Ship small. Verify before posting. Reply to people. Repeat.
+        <small>The habit underneath all of it</small>
+      </blockquote>
+    </section>
+  </main>
+
+  <footer>
+    <span>The Daily Build · Shiv Jani · Ahmedabad, Gujarat</span>
+    <span>
+      <a href="https://github.com/Jani-shiv">GitHub</a>
+      <a href="https://dev.to/jani_712">DEV</a>
+      <a href="https://medium.com/@shiv-jani">Medium</a>
+      <a href="https://shivjanitech.hashnode.dev">Hashnode</a>
+    </span>
+    <span>Printed 31 December 2026</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  /* Reading progress */
+  var bar=document.getElementById("progress");
+  function onScroll(){
+    var h=document.documentElement;
+    var max=h.scrollHeight-h.clientHeight;
+    bar.style.width=(max>0?(h.scrollTop/max)*100:0)+"%";
+  }
+  document.addEventListener("scroll",onScroll,{passive:true}); onScroll();
+
+  /* Dark ink edition toggle */
+  var toggle=document.getElementById("themeToggle");
+  toggle.addEventListener("click",function(){
+    var dark=document.documentElement.getAttribute("data-theme")!=="dark";
+    document.documentElement.setAttribute("data-theme",dark?"dark":"light");
+    toggle.setAttribute("aria-pressed",String(dark));
+    toggle.textContent=dark?"Light paper edition":"Dark ink edition";
+  });
+
+  /* Timeline filtering */
+  var buttons=document.querySelectorAll(".filters button");
+  var items=document.querySelectorAll("#timeline li");
+  buttons.forEach(function(btn){
+    btn.addEventListener("click",function(){
+      buttons.forEach(function(b){b.setAttribute("aria-pressed","false");});
+      btn.setAttribute("aria-pressed","true");
+      var f=btn.getAttribute("data-filter");
+      items.forEach(function(li){
+        li.hidden=!(f==="all"||li.getAttribute("data-cat")===f);
+      });
+    });
+  });
+
+  /* Count-up stats (respecting reduced motion) */
+  var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll(".stat .num").forEach(function(el){
+    var target=parseInt(el.getAttribute("data-count"),10);
+    if(reduced||!target){el.textContent=target;return;}
+    var start=null;
+    function step(ts){
+      if(!start)start=ts;
+      var p=Math.min((ts-start)/700,1);
+      el.textContent=Math.round(target*p);
+      if(p<1)requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+})();
+</script>
+</body>
+</html>
